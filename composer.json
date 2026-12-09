@@ -1,0 +1,9 @@
+{
+    "name": "leigh-osu/osu_beanipm",
+    "description": "Bean IPM (beanipm.pbgworks.org) site behaviour, and the one-time D7 pbg-beanipm7 migrations.",
+    "type": "drupal-custom-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^10 || ^11"
+    }
+}

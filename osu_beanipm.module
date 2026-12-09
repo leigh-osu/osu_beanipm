@@ -1,0 +1,88 @@
+<?php
+
+/**
+ * @file
+ * Bean IPM site behaviour.
+ */
+
+/**
+ * Views whose groups are cards (the D7 theme's views-view-unformatted
+ * overrides for the "diseases" and "symptoms_vocab" views).
+ */
+const OSU_BEANIPM_GROUPED_VIEWS = ['diseases', 'symptoms_vocab'];
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter() for views_view_unformatted.
+ *
+ * Pests, Symptoms and Management list page titles under a term heading; on
+ * D7 each heading and its rows sat in one "group" wrapper, styled as a card.
+ */
+function osu_beanipm_theme_suggestions_views_view_unformatted_alter(array &$suggestions, array $variables): void {
+  if (in_array($variables['view']->id(), OSU_BEANIPM_GROUPED_VIEWS, TRUE)) {
+    $suggestions[] = 'views_view_unformatted__beanipm_group';
+  }
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ *
+ * Registers the group template from this module so it does not depend on
+ * which theme is active.
+ */
+function osu_beanipm_theme_registry_alter(array &$theme_registry): void {
+  if (isset($theme_registry['views_view_unformatted'])) {
+    $path = \Drupal::service('extension.list.module')->getPath('osu_beanipm') . '/templates';
+    $theme_registry['views_view_unformatted__beanipm_group'] = [
+      'template' => 'views-view-unformatted--beanipm-group',
+      'path' => $path,
+      'base hook' => 'views_view_unformatted',
+    ] + $theme_registry['views_view_unformatted'];
+  }
+}
+
+/**
+ * Implements hook_views_pre_render().
+ *
+ * Term pages list each page once under every classification vocabulary it
+ * is tagged in. The join to the page's terms yields one row per term, so a
+ * page with two symptom tags would be listed twice under "Symptoms"; D7's
+ * DISTINCT collapsed those, and this does the same.
+ */
+function osu_beanipm_views_pre_render($view): void {
+  if ($view->id() !== 'taxonomy_term' || empty($view->field['vid'])) {
+    return;
+  }
+  $seen = [];
+  foreach ($view->result as $index => $row) {
+    $term = $view->field['vid']->getEntity($row);
+    $key = $row->nid . ':' . ($term ? $term->bundle() : '');
+    if (isset($seen[$key])) {
+      unset($view->result[$index]);
+    }
+    $seen[$key] = TRUE;
+  }
+  $view->result = array_values($view->result);
+  foreach ($view->result as $index => $row) {
+    $row->index = $index;
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for views_view_unformatted.
+ *
+ * Term pages group on the vocabulary of each page's terms. Views leaves the
+ * group heading empty for visitors: it prints the vocabulary through the
+ * label formatter, and visitors may not "view" a vocabulary. The heading is
+ * taken from the group's first row instead.
+ */
+function osu_beanipm_preprocess_views_view_unformatted(array &$variables): void {
+  $view = $variables['view'];
+  if ($view->id() !== 'taxonomy_term' || empty($view->field['vid']) || empty($variables['rows'])) {
+    return;
+  }
+  $row = reset($variables['rows'])['content']['#row'] ?? NULL;
+  $term = $row ? $view->field['vid']->getEntity($row) : NULL;
+  if ($term && ($vocabulary = \Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->load($term->bundle()))) {
+    $variables['title'] = $vocabulary->label();
+  }
+}

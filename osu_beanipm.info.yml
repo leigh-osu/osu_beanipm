@@ -1,0 +1,10 @@
+name: 'OSU Bean IPM'
+type: module
+description: 'Bean IPM (Legume ipmPIPE Diagnostic Series) site behaviour: the grouped listing cards on Pests, Symptoms and Management, and the term pages.'
+package: OSU
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:views
+version: '1.0.0'

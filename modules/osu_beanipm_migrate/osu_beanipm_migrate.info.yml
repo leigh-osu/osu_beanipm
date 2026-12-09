@@ -1,0 +1,14 @@
+name: 'OSU Bean IPM Migrate'
+type: module
+description: 'One-time D7 pbg-beanipm7 → D10 migrations for the Bean IPM site. Uninstall after cutover.'
+package: OSU
+core_version_requirement: ^10 || ^11
+dependencies:
+  - osu_beanipm:osu_beanipm
+  - drupal:migrate
+  - drupal:migrate_drupal
+  - drupal:file
+  - drupal:link
+  - drupal:path
+  - paragraphs:paragraphs
+version: '1.0.0'

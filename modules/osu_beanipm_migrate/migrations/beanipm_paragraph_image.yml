@@ -1,0 +1,43 @@
+id: beanipm_paragraph_image
+label: 'D7 pbg-beanipm7 image items (field collection field_images)'
+migration_tags:
+  - beanipm
+source:
+  # Provided by Paragraphs: one row per field collection item, with its
+  # field values attached.
+  plugin: d7_field_collection_item
+  key: migrate
+  field_name: field_images
+process:
+  # item ids preserved 1:1.
+  id: item_id
+  type:
+    plugin: default_value
+    default_value: image
+  langcode:
+    plugin: default_value
+    default_value: en
+  status:
+    plugin: default_value
+    default_value: 1
+  field_picture:
+    plugin: sub_process
+    source: field_picture
+    process:
+      target_id: fid
+      alt: alt
+      title: title
+      width: width
+      height: height
+  # D7 captions are unformatted text (text_processing off).
+  field_caption/value: field_caption/0/value
+  # The three items on the home page link to the listing pages ("pests");
+  # field_link turns that into internal:/pests.
+  field_link:
+    plugin: field_link
+    source: field_link
+destination:
+  plugin: entity_reference_revisions:paragraph
+migration_dependencies:
+  required:
+    - beanipm_file

@@ -1,0 +1,31 @@
+id: beanipm_url_alias
+label: 'D7 pbg-beanipm7 URL aliases (pages and terms)'
+migration_tags:
+  - beanipm
+source:
+  # d7_url_alias narrowed to node/N and taxonomy/term/N: the four user
+  # aliases (users/<name>) are not carried.
+  plugin: beanipm_url_alias
+  key: migrate
+  constants:
+    slash: '/'
+process:
+  path:
+    plugin: concat
+    source:
+      - constants/slash
+      - source
+  alias:
+    plugin: concat
+    source:
+      - constants/slash
+      - alias
+  langcode:
+    plugin: default_value
+    default_value: und
+destination:
+  plugin: entity:path_alias
+migration_dependencies:
+  required:
+    - beanipm_node_page
+    - beanipm_term

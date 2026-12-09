@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * One group of a grouped listing: the term heading and the pages under it,
+ * in a single wrapper (D7 views-view-unformatted--diseases.tpl.php and
+ * views-view-unformatted--symptoms-vocab.tpl.php).
+ */
+#}
+<div class="group">
+  {% if title %}
+    <h3>{{ title }}</h3>
+  {% endif %}
+  {% for row in rows %}
+    <div{{ row.attributes.addClass(default_row_class ? 'views-row') }}>
+      {{- row.content -}}
+    </div>
+  {% endfor %}
+</div>

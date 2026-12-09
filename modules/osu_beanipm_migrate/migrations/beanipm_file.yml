@@ -1,0 +1,48 @@
+id: beanipm_file
+label: 'D7 pbg-beanipm7 picture files'
+migration_tags:
+  - beanipm
+source:
+  # d7_file narrowed to the files an image item actually shows: the other 59
+  # D7 rows are earlier uploads that were replaced and never cleaned up.
+  plugin: beanipm_picture_file
+  key: migrate
+  scheme: public
+  constants:
+    # The D7 public files directory. The D7 database carries no
+    # file_public_path variable (the site ran on the conf_path() default), so
+    # the path is spelled out here instead of derived by the source plugin.
+    # /var/www/d7 is the agscid7 docroot, mounted read-only by
+    # docker-compose.d7files.yaml locally; on Acquia point this at the
+    # rsynced D7 files tree instead.
+    source_base_path: /var/www/d7/sites/pbg-beanipm7/files
+process:
+  fid: fid
+  filename: filename
+  # public://name.png -> name.png
+  _relative:
+    plugin: substr
+    source: uri
+    start: 9
+  source_full_path:
+    plugin: concat
+    delimiter: /
+    source:
+      - constants/source_base_path
+      - '@_relative'
+  uri:
+    plugin: file_copy
+    source:
+      - '@source_full_path'
+      - uri
+  filemime: filemime
+  status: status
+  created: timestamp
+  changed: timestamp
+  # D7 owners are uid 1 or the blocked account that built the site; the files
+  # belong to the install account.
+  uid:
+    plugin: default_value
+    default_value: 1
+destination:
+  plugin: entity:file

@@ -1,0 +1,31 @@
+id: beanipm_term
+label: 'D7 pbg-beanipm7 taxonomy terms'
+migration_tags:
+  - beanipm
+source:
+  plugin: d7_taxonomy_term
+  key: migrate
+  bundle:
+    - bean_types
+    - diseases_and_pests
+    - symptoms
+    - management
+process:
+  # tids are preserved 1:1; D10 vocabulary ids equal the D7 machine names.
+  # The vocabularies are flat, so there is no parent to carry.
+  tid: tid
+  vid: machine_name
+  name: name
+  description/value: description
+  description/format:
+    plugin: default_value
+    source: format
+    default_value: filtered_html
+  weight: weight
+  # Aliases come over verbatim in beanipm_url_alias; Pathauto must not write
+  # its own beside them.
+  path/pathauto:
+    plugin: default_value
+    default_value: 0
+destination:
+  plugin: entity:taxonomy_term

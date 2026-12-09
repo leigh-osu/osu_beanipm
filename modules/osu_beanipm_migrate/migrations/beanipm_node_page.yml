@@ -1,0 +1,125 @@
+id: beanipm_node_page
+label: 'D7 pbg-beanipm7 pages'
+migration_tags:
+  - beanipm
+source:
+  plugin: d7_node
+  node_type: page
+  key: migrate
+  constants:
+    format: filtered_html
+process:
+  # nids preserved 1:1.
+  nid: nid
+  type:
+    plugin: default_value
+    default_value: page
+  langcode:
+    plugin: default_value
+    default_value: en
+  title: title
+  # uid 2 (30 of the 45 pages) is a blocked account that is not migrated; its
+  # pages go to uid 1, which wrote the rest.
+  uid:
+    plugin: static_map
+    source: node_uid
+    bypass: true
+    map:
+      2: 1
+  status: status
+  created: created
+  changed: changed
+  promote: promote
+  sticky: sticky
+  body:
+    plugin: sub_process
+    source: body
+    process:
+      value: value
+      summary: summary
+      format:
+        plugin: static_map
+        source: format
+        default_value: filtered_html
+        map:
+          filtered_html: filtered_html
+          plain_text: plain_text
+  field_secondary_title/value: field_secondary_title/0/value
+  field_secondary_title/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_secondary_title/0/format
+  field_symptoms_text/value: field_symptoms_text/0/value
+  field_symptoms_text/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_symptoms_text/0/format
+  field_factors_favoring/value: field_factors_favoring/0/value
+  field_factors_favoring/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_factors_favoring/0/format
+  field_diagnostics/value: field_diagnostics/0/value
+  field_diagnostics/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_diagnostics/0/format
+  field_authors/value: field_authors/0/value
+  field_authors/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_authors/0/format
+  field_photo_credits/value: field_photo_credits/0/value
+  field_photo_credits/format:
+    plugin: skip_on_empty
+    method: process
+    source: field_photo_credits/0/format
+  field_bean_types:
+    plugin: sub_process
+    source: field_bean_types
+    process:
+      target_id: tid
+  field_diseases:
+    plugin: sub_process
+    source: field_diseases
+    process:
+      target_id: tid
+  field_symptoms:
+    plugin: sub_process
+    source: field_symptoms
+    process:
+      target_id: tid
+  field_management:
+    plugin: sub_process
+    source: field_management
+    process:
+      target_id: tid
+  field_images:
+    plugin: sub_process
+    source: field_images
+    process:
+      _ids:
+        plugin: migration_lookup
+        migration: beanipm_paragraph_image
+        source: value
+        no_stub: true
+      target_id:
+        plugin: extract
+        source: '@_ids'
+        index: [0]
+      target_revision_id:
+        plugin: extract
+        source: '@_ids'
+        index: [1]
+  # Aliases come over verbatim in beanipm_url_alias; Pathauto must not write
+  # its own beside them.
+  path/pathauto:
+    plugin: default_value
+    default_value: 0
+destination:
+  plugin: entity:node
+migration_dependencies:
+  required:
+    - beanipm_user
+    - beanipm_term
+    - beanipm_paragraph_image
